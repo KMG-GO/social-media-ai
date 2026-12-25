@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Social Media AI : crée des publications professionnelles grâce à l'intelligence artificielle.">
+  <title>Social Media AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <h2>🚀 Social Media AI</h2>
+    <button onclick="logout()" id="logoutBtn" hidden>
+      Déconnexion
+    </button>
+  </header>
+
+  <main>
+
+    <!-- CONNEXION ET INSCRIPTION -->
+    <section id="authSection" class="panel">
+
+      <h1>Bienvenue sur Social Media AI</h1>
+
+      <p>
+        Crée du contenu professionnel grâce à
+        l'intelligence artificielle.
+      </p>
+
+      <div id="registerBox">
+
+        <h2>Créer un compte</h2>
+
+        <input id="name" placeholder="Ton nom">
+
+        <input
+          id="email"
+          type="email"
+          placeholder="Adresse e-mail"
+        >
+
+        <input
+          id="password"
+          type="password"
+          placeholder="Mot de passe (8 caractères minimum)"
+        >
+
+        <button onclick="register()">
+          S'inscrire
+        </button>
+
+        <p>
+          Déjà inscrit ?
+          <a href="#" onclick="showLogin(); return false;">
+            Se connecter
+          </a>
+        </p>
+
+      </div>
+
+      <div id="loginBox" hidden>
+
+        <h2>Connexion</h2>
+
+        <input
+          id="loginEmail"
+          type="email"
+          placeholder="Adresse e-mail"
+        >
+
+        <input
+          id="loginPassword"
+          type="password"
+          placeholder="Mot de passe"
+        >
+
+        <button onclick="login()">
+          Se connecter
+        </button>
+
+        <p>
+          Nouveau ?
+          <a href="#" onclick="showRegister(); return false;">
+            Créer un compte
+          </a>
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- TABLEAU DE BORD -->
+    <section id="dashboard" hidden>
+
+      <h1>Tableau de bord</h1>
+
+      <p id="welcome"></p>
+
+      <div class="stats">
+
+        <div class="panel">
+          <h3>Ton abonnement</h3>
+          <p id="plan">Gratuit</p>
+        </div>
+
+        <div class="panel">
+          <h3>Limite quotidienne</h3>
+          <p>5 générations</p>
+        </div>
+
+      </div>
+
+      <!-- GENERATEUR IA -->
+      <section class="panel">
+
+        <h2>✨ Générateur IA</h2>
+
+        <label for="topic">
+          Sujet de publication
+        </label>
+
+        <textarea
+          id="topic"
+          placeholder="Exemple : lancement de ma boutique de vêtements"
+        ></textarea>
+
+        <label for="platform">
+          Réseau social
+        </label>
+
+        <select id="platform">
+          <option>Facebook</option>
+          <option>Instagram</option>
+          <option>TikTok</option>
+          <option>WhatsApp</option>
+        </select>
+
+        <label for="style">
+          Style de publication
+        </label>
+
+        <select id="style">
+          <option>Professionnel</option>
+          <option>Amusant</option>
+          <option>Commercial</option>
+          <option>Inspirant</option>
+        </select>
+
+        <button onclick="generate()">
+          Générer ma publication
+        </button>
+
+        <div
+          id="result"
+          class="result"
+          hidden
+        ></div>
+
+      </section>
+
+      <!-- HISTORIQUE -->
+      <section class="panel">
+
+        <h2>📚 Historique</h2>
+
+        <button onclick="loadHistory()">
+          Afficher mon historique
+        </button>
+
+        <div id="history"></div>
+
+      </section>
+
+      <!-- ABONNEMENTS -->
+      <section class="panel">
+
+        <h2>💎 Nos abonnements</h2>
+
+        <div class="plans">
+
+          <article>
+            <h3>Gratuit</h3>
+            <p>0 FCFA</p>
+            <p>5 générations par jour</p>
+          </article>
+
+          <article>
+            <h3>Pro</h3>
+            <p>3 000 FCFA/mois</p>
+            <button onclick="checkout('Pro')">
+              Choisir Pro
+            </button>
+          </article>
+
+          <article>
+            <h3>Premium</h3>
+            <p>5 000 FCFA/mois</p>
+            <button onclick="checkout('Premium')">
+              Choisir Premium
+            </button>
+          </article>
+
+          <article>
+            <h3>Entreprise</h3>
+            <p>10 000 FCFA/mois</p>
+            <button onclick="checkout('Entreprise')">
+              Choisir Entreprise
+            </button>
+          </article>
+
+        </div>
+
+        <p>
+          Les paiements seront activés après
+          configuration de SasPay.
+        </p>
+
+      </section>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>
+      © 2026 Social Media AI — Tous droits réservés.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
