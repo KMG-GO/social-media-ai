@@ -1,0 +1,203 @@
+
+const API = "/api";
+
+let token = localStorage.getItem("smai_token") || "";
+let currentUser = null;
+
+async function request(path, options = {}) {
+  const response = await fetch(API + path, {
+    method: options.method || "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {})
+    },
+    ...(options.body ? { body: JSON.stringify(options.body) } : {})
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || data.error || "Une erreur est survenue.");
+  }
+
+  return data;
+}
+
+function message(text) {
+  alert(text);
+}
+
+function showLogin() {
+  document.getElementById("registerBox").hidden = true;
+  document.getElementById("loginBox").hidden = false;
+}
+
+function showRegister() {
+  document.getElementById("loginBox").hidden = true;
+  document.getElementById("registerBox").hidden = false;
+}
+
+async function register() {
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!name || !email || !password) {
+    return message("Remplis tous les champs.");
+  }
+
+  try {
+    const data = await request("/register", {
+      method: "POST",
+      body: { name, email, password }
+    });
+
+    if (data.token) {
+      token = data.token;
+      localStorage.setItem("smai_token", token);
+      await openApp();
+    } else {
+      message("Compte créé. Connecte-toi maintenant.");
+      showLogin();
+    }
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+async function login() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    return message("Entre ton adresse e-mail et ton mot de passe.");
+  }
+
+  try {
+    const data = await request("/login", {
+      method: "POST",
+      body: { email, password }
+    });
+
+    token = data.token;
+    localStorage.setItem("smai_token", token);
+    await openApp();
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+async function openApp() {
+  try {
+    const data = await request("/me");
+    currentUser = data.user || data;
+
+    document.getElementById("authSection").hidden = true;
+    document.getElementById("dashboard").hidden = false;
+    document.getElementById("logoutBtn").hidden = false;
+
+    document.getElementById("welcome").textContent =
+      "Bienvenue " + (currentUser.name || currentUser.email || "");
+
+    document.getElementById("plan").textContent =
+      currentUser.plan || "Gratuit";
+
+    await loadHistory();
+  } catch (error) {
+    logout(false);
+    message("Connecte-toi pour accéder à ton compte.");
+  }
+}
+
+function logout(showMessage = true) {
+  token = "";
+  currentUser = null;
+  localStorage.removeItem("smai_token");
+
+  document.getElementById("authSection").hidden = false;
+  document.getElementById("dashboard").hidden = true;
+  document.getElementById("logoutBtn").hidden = true;
+
+  if (showMessage) message("Tu es déconnecté.");
+}
+
+async function generate() {
+  const topic = document.getElementById("topic").value.trim();
+  const platform = document.getElementById("platform").value;
+  const style = document.getElementById("style").value;
+  const result = document.getElementById("result");
+
+  if (!topic) {
+    return message("Écris le sujet de ta publication.");
+  }
+
+  result.textContent = "L'intelligence artificielle prépare ta publication...";
+
+  try {
+    const data = await request("/generate", {
+      method: "POST",
+      body: { topic, platform, style }
+    });
+
+    result.textContent =
+      data.text || data.result || data.content || "Aucun résultat reçu.";
+
+    await loadHistory();
+  } catch (error) {
+    result.textContent = "";
+    message(error.message);
+  }
+}
+
+async function loadHistory() {
+  const history = document.getElementById("history");
+
+  try {
+    const data = await request("/history");
+    const items = Array.isArray(data) ? data : (data.history || []);
+
+    history.innerHTML = "";
+
+    if (items.length === 0) {
+      history.textContent = "Aucune publication pour le moment.";
+      return;
+    }
+
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "panel";
+
+      const title = document.createElement("h3");
+      title.textContent = item.topic || item.platform || "Publication";
+
+      const content = document.createElement("p");
+      content.textContent = item.text || item.result || item.content || "";
+
+      card.appendChild(title);
+      card.appendChild(content);
+      history.appendChild(card);
+    });
+  } catch (error) {
+    history.textContent = "Impossible de charger l'historique.";
+  }
+}
+
+async function checkout(plan) {
+  try {
+    const data = await request("/checkout", {
+      method: "POST",
+      body: { plan }
+    });
+
+    message(data.message || "Demande envoyée.");
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+// Vérifier si une session existe déjà
+document.addEventListener("DOMContentLoaded", async () => {
+  if (token) {
+    await openApp();
+  }
+});
